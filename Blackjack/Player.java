@@ -1,105 +1,152 @@
+
 import java.io.Serializable;
 
+// Player-luokka sisältää kaikki pelaajaan liittyvät tiedot.
 public class Player implements Serializable
 {
-	
-	private int bank;
-	private int bet;
-	private String name;
-	private Hand hand;
-	
-	// Creates a player object
-	public Player() {
-		bank = 100;
-		hand = new Hand();
-		
-	}
-	
-	// Gets a player's bank amount
-	public int getBank() {
-		return bank;
-	}
-	
-	// Removes a player's bet from their bank if they bust. Sets bet to zero afterwards.
-	public void bust() {
-		bank -= bet;
-		bet = 0;
-	}
-	
-	// Adds a player's bet from their bank if they win. Sets bet to zero afterwards.
-	public void win() {
-		bank += bet;
-		bet = 0;
-	}
 
-	// Removes a player's bet from their bank if they lose. Sets bet to zero afterwards.
-	public void loss() {
-		bank -= bet;
-		bet = 0;
-	}
-	
-	// This sets the player bank to -1. -1 is unreachable and they are removed from the game
-	public void removeFromGame() {
-		bank = -1;
-	}
-	
-	// This resets the bank to 0. Currently used to reset a removed player's bank from -1 to 0.
-	public void resetBank() {
-		bank = 0;
-	}
-	
-	// This calculate the bet for a player who has a Blackjack
-	public void blackjack() {
-		bank += bet * 1.5;
-		bet = 0;
-	}
-	
-	// Sets a player's bet to 0 if the "push". Notice, no bet is added or removed.
-	public void push() {
-		bet = 0;
-	}
-	
-	// Sets a player's bet
-	public void setBet(int newBet) {
-		bet = newBet;
-	}
-	
-	// Sets a player's name
-	public void setName(String name1){
-		name = name1;
-	}
-	
-	// Gets a player's name
-	public String getName() {
-		return name;
-	}
-	
-	// Gets a player's hand total
-	public int getTotal() {
-		return hand.calculateTotal();
-	}
-	
-	// Gets a player's bet
-	public int getBet(){
-		return this.bet;
-	}
-		
-	// Adds a card to a player's hand
-	public void addCard(Card card) {
-		hand.addCard(card);
+    // Pelaajan käytettävissä oleva rahamäärä.
+    private int bank;
 
-	}
-	
-	// Gets the player's cards to print as a string
-	public String getHandString() {
-		String str = "Cards:" + hand.toString();
+    // Pelaajan asettama panos.
+    private int bet;
 
-		return str;
-	}
-		
-	// Clears a player's hand
-	public void clearHand() {
-		hand.clearHand();
-	}
-		
-} //End class
+    // Pelaajan nimi.
+    private String name;
+
+    // Pelaajan kortit sisältävä Hand-olio.
+    private Hand hand;
+
+    // Konstruktori luo uuden pelaajan.
+    public Player() {
+
+        // Pelaaja aloittaa 100 rahayksiköllä.
+        bank = 100;
+
+        // Luodaan pelaajalle tyhjä korttikäsi.
+        hand = new Hand();
+    }
+
+    // Palauttaa pelaajan tämänhetkisen rahamäärän.
+    public int getBank() {
+
+        return bank;
+    }
+
+    // Käsittelee tilanteen, jossa pelaaja menee yli 21 pisteen.
+    public void bust() {
+
+        // Vähennetään pelaajan panos rahasaldosta.
+        bank -= bet;
+
+        // Nollataan panos.
+        bet = 0;
+    }
+
+    // Käsittelee pelaajan voiton.
+    public void win() {
+
+        // Lisätään panos pelaajan rahasaldoon.
+        bank += bet;
+
+        // Nollataan panos.
+        bet = 0;
+    }
+
+    // Käsittelee pelaajan häviön.
+    public void loss() {
+
+        // Vähennetään panos pelaajan rahasaldosta.
+        bank -= bet;
+
+        // Nollataan panos.
+        bet = 0;
+    }
+
+    // Poistaa pelaajan pelistä asettamalla saldon arvoon -1.
+    // Arvo -1 toimii merkkinä siitä, ettei pelaaja ole enää mukana.
+    public void removeFromGame() {
+
+        bank = -1;
+    }
+
+    // Asettaa pelaajan rahasaldon nollaan.
+    public void resetBank() {
+
+        bank = 0;
+    }
+
+    // Käsittelee Blackjack-voiton.
+    public void blackjack() {
+
+        // Lisätään pelaajan saldoon 1,5 kertaa panoksen arvo.
+        bank += bet * 1.5;
+
+        // Nollataan panos.
+        bet = 0;
+    }
+
+    // Käsittelee tasapelin eli push-tilanteen.
+    public void push() {
+
+        // Nollataan panos.
+        // Rahaa ei lisätä eikä vähennetä.
+        bet = 0;
+    }
+
+    // Asettaa pelaajan panoksen.
+    // Parametrina annetaan uusi panos.
+    public void setBet(int newBet) {
+
+        bet = newBet;
+    }
+
+    // Asettaa pelaajan nimen.
+    public void setName(String name1) {
+
+        name = name1;
+    }
+
+    // Palauttaa pelaajan nimen.
+    public String getName() {
+
+        return name;
+    }
+
+    // Palauttaa pelaajan korttien yhteispistemäärän.
+    public int getTotal() {
+
+        // Pyydetään Hand-luokkaa laskemaan korttien pisteet.
+        return hand.calculateTotal();
+    }
+
+    // Palauttaa pelaajan nykyisen panoksen.
+    public int getBet() {
+
+        return this.bet;
+    }
+
+    // Lisää uuden kortin pelaajan käteen.
+    public void addCard(Card card) {
+
+        // Välitetään kortti Hand-luokalle tallennettavaksi.
+        hand.addCard(card);
+    }
+
+    // Palauttaa pelaajan kortit tekstimuodossa.
+    public String getHandString() {
+
+        // Lisätään korttien eteen teksti Cards:.
+        String str = "Cards:" + hand.toString();
+
+        return str;
+    }
+
+    // Tyhjentää pelaajan korttikäden.
+    // Tätä käytetään esimerkiksi uuden kierroksen alussa.
+    public void clearHand() {
+
+        hand.clearHand();
+    }
+
+} // Player-luokka päättyy.
