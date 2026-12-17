@@ -1,178 +1,202 @@
 
 import java.util.Scanner;
 
-// CardGame on pelin pääluokka.
-// Ohjelman suoritus alkaa main-metodista.
 public class CardGame {
 
     public static void main(String[] args) {
 
-        // Scannerilla luetaan pelaajan kirjoittamia vastauksia terminaalista.
+        // Scanner lukee käyttäjän syötteet
         Scanner scanner = new Scanner(System.in);
 
-        // Tervehditään pelaajaa.
-        System.out.println("Welcome to Blackjack!");
-        System.out.println();
-
-        // Luodaan uusi korttipakka.
+        // Luodaan korttipakka
         Deck deck = new Deck();
 
-        // Luodaan uusi pelaaja.
+        // Luodaan pelaaja ja jakaja
         Player player = new Player();
-
-        // Luodaan jakaja.
         Dealer dealer = new Dealer();
 
-        // Asetetaan pelaajan nimeksi Player.
-        player.setName("Player");
+        // Kysytään pelaajan nimi
+        System.out.print("Enter your name: ");
+        player.setName(scanner.nextLine());
 
-        // Tämä muuttuja kertoo, jatketaanko pelaamista.
-        // true tarkoittaa, että peli jatkuu.
+        System.out.println("Welcome to Blackjack, " + player.getName() + "!");
+
+        // Pelin pääsilmukka jatkuu, kunnes pelaaja lopettaa tai rahat loppuvat
         boolean playAgain = true;
 
-        // Pelisilmukka.
-        // Kaikki tämän sisällä oleva suoritetaan uudelleen,
-        // kunnes pelaaja päättää lopettaa.
-        while (playAgain) {
+        while (playAgain && !player.removeFromGame()) {
 
-            // Luodaan uusi 52 kortin pakka.
-            deck.createDeck();
+            // Näytetään pelaajan tämänhetkinen rahamäärä
+            System.out.println("\nYour balance: " + player.getBank() + " euros");
 
-            // Sekoitetaan korttipakka.
-            deck.shuffle();
+            // Kysytään pelaajan panosta
+            System.out.print("Place your bet: ");
 
-            // Tyhjennetään edellisen kierroksen kortit.
+            int bet = 0;
+
+            // Tarkistetaan, että panos on kelvollinen
+            while (bet <= 0 || bet > player.getBank()) {
+
+                // Luetaan panos tekstinä
+                String input = scanner.nextLine();
+
+                // Yritetään muuttaa syöte kokonaisluvuksi
+                try {
+                    bet = Integer.parseInt(input);
+
+                    if (bet <= 0 || bet > player.getBank()) {
+                        System.out.println("Invalid bet. Enter an amount between 1 and "
+                                + player.getBank() + ":");
+                    }
+
+                } catch (NumberFormatException e) {
+                    // Jos käyttäjä ei kirjoita numeroa
+                    System.out.println("Please enter a valid number:");
+                    bet = 0;
+                }
+            }
+
+            // Tallennetaan panos Player-luokkaan
+            player.setBet(bet);
+
+            System.out.println("You bet " + bet + " euros.");
+
+            // Tyhjennetään edellisen kierroksen kortit
             player.clearHand();
             dealer.clearHand();
 
-            // Jaetaan kaksi korttia sekä pelaajalle että jakajalle.
-            for (int i = 0; i < 2; i++) {
+            // Luodaan uusi korttipakka ja sekoitetaan kortit
+            deck.createDeck();
+            deck.shuffle();
 
-                // Nostetaan yksi kortti pelaajalle.
-                player.addCard(deck.drawCard());
+            // Jaetaan pelaajalle kaksi korttia
+            player.addCard(deck.drawCard());
+            player.addCard(deck.drawCard());
 
-                // Nostetaan yksi kortti jakajalle.
-                dealer.addCard(deck.drawCard());
-            }
+            // Jaetaan jakajalle kaksi korttia
+            dealer.addCard(deck.drawCard());
+            dealer.addCard(deck.drawCard());
 
-            // Näytetään pelaajan kortit.
+            // Näytetään pelaajan kortit
             System.out.println("\nYour cards:");
             System.out.println(player.getHandString());
 
-            // Näytetään jakajan kortit.
-            // Ensimmäinen kortti on piilotettu.
+            // Näytetään jakajan korteista vain toinen
             System.out.println("\nDealer's cards:");
             System.out.println(dealer.getHandString(true));
 
-            // PELAAJAN VUORO
+            // Pelaajan vuoro
+            boolean playerTurn = true;
 
-            // Pelaaja saa nostaa kortteja niin kauan,
-            // kunnes hän päättää lopettaa tai saa vähintään 21 pistettä.
-            while (player.getTotal() < 21) {
+            while (playerTurn && !player.bust()) {
 
-                // Kysytään pelaajalta, haluaako hän uuden kortin.
                 System.out.print("\nDo you want to Hit or Stand? (H/S): ");
 
-                // Luetaan pelaajan vastaus.
                 String choice = scanner.nextLine();
 
-                // Jos pelaaja kirjoittaa H, hän haluaa uuden kortin.
+                // Pelaaja ottaa uuden kortin
                 if (choice.equalsIgnoreCase("H")) {
 
-                    // Nostetaan uusi kortti pelaajalle.
                     player.addCard(deck.drawCard());
 
-                    // Näytetään pelaajan päivitetty korttikäsi.
                     System.out.println("\nYour cards:");
                     System.out.println(player.getHandString());
 
-                // Jos pelaaja kirjoittaa S, hänen vuoronsa päättyy.
+                    // Tarkistetaan, meneekö pelaaja yli 21 pisteen
+                    if (player.bust()) {
+                        System.out.println("You busted!");
+                    }
+
+                // Pelaaja jää nykyiseen pistemääräänsä
                 } else if (choice.equalsIgnoreCase("S")) {
 
-                    break;
+                    playerTurn = false;
 
-                // Jos vastaus ei ole H eikä S, ilmoitetaan virheestä.
                 } else {
-
-                    System.out.println("Invalid choice!");
+                    // Virheellinen valinta
+                    System.out.println("Please enter H or S.");
                 }
             }
 
-            // TARKISTETAAN PELAAJAN PISTEET
+            // Jos pelaaja menee yli 21 pisteen, hän häviää
+            if (player.bust()) {
 
-            // Jos pelaajan pisteet ylittävät 21, hän häviää heti.
-            if (player.getTotal() > 21) {
-
-                System.out.println("\nYou busted! Dealer wins.");
+                System.out.println("\nDealer wins!");
+                player.loss();
 
             } else {
 
-                // JAKAJAN VUORO
-
-                // Näytetään jakajan kaikki kortit.
-                System.out.println("\nDealer reveals cards:");
+                // Näytetään jakajan kortit
+                System.out.println("\nDealer's cards:");
                 System.out.println(dealer.getHandString(false));
 
-                // Jakaja alkaa nostaa kortteja.
-                // Hän nostaa, kunnes pisteitä on vähintään 17.
+                // Jakaja ottaa kortteja, kunnes hänellä on vähintään 17 pistettä
                 dealer.play(deck);
 
-                // Näytetään jakajan lopulliset kortit.
+                // Näytetään jakajan lopulliset kortit
                 System.out.println("\nDealer's final hand:");
                 System.out.println(dealer.getHandString(false));
 
-                // VOITTAJAN TARKISTAMINEN
+                // Haetaan pelaajan ja jakajan pistemäärät
+                int playerTotal = player.getTotal();
+                int dealerTotal = dealer.getTotal();
 
-                // Jos jakajan pisteet ylittävät 21,
-                // pelaaja voittaa.
-                if (dealer.getTotal() > 21) {
+                System.out.println("\nYour total: " + playerTotal);
+                System.out.println("Dealer total: " + dealerTotal);
 
-                    System.out.println("\nDealer busted! You win!");
+                // Tarkistetaan pelin voittaja
+                if (dealerTotal > 21) {
 
-                // Jos pelaajalla on enemmän pisteitä kuin jakajalla,
-                // pelaaja voittaa.
-                } else if (player.getTotal() > dealer.getTotal()) {
+                    System.out.println("Dealer busted! You win!");
+                    player.win();
 
-                    System.out.println("\nYou win!");
+                } else if (playerTotal > dealerTotal) {
 
-                // Jos jakajalla on enemmän pisteitä,
-                // jakaja voittaa.
-                } else if (player.getTotal() < dealer.getTotal()) {
+                    System.out.println("You win!");
+                    player.win();
 
-                    System.out.println("\nDealer wins!");
+                } else if (playerTotal < dealerTotal) {
 
-                // Jos molemmilla on yhtä paljon pisteitä,
-                // tulos on tasapeli.
+                    System.out.println("Dealer wins!");
+                    player.loss();
+
                 } else {
 
-                    System.out.println("\nIt's a tie!");
+                    System.out.println("It's a tie!");
+                    player.push();
                 }
             }
 
-            // NÄYTETÄÄN LOPULLISET PISTEET
+            // Näytetään päivitetty rahamäärä
+            System.out.println("\nYour new balance: "
+                    + player.getBank() + " euros");
 
-            System.out.println("\nYour total: " + player.getTotal());
-            System.out.println("Dealer total: " + dealer.getTotal());
+            // Jos pelaajalla ei ole enää rahaa, peli päättyy
+            if (player.removeFromGame()) {
 
-            // KYSYTÄÄN, HALUAAKO PELAAJA PELATA UUDELLEEN.
-
-            System.out.print("\nPlay again? (Y/N): ");
-
-            // Luetaan pelaajan vastaus.
-            String answer = scanner.nextLine();
-
-            // Jos pelaaja ei vastaa Y, peli lopetetaan.
-            if (!answer.equalsIgnoreCase("Y")) {
+                System.out.println("You have run out of money!");
+                System.out.println("Game over!");
 
                 playAgain = false;
+
+            } else {
+
+                // Kysytään, haluaako pelaaja pelata uudelleen
+                System.out.print("\nDo you want to play again? (Y/N): ");
+
+                String answer = scanner.nextLine();
+
+                if (!answer.equalsIgnoreCase("Y")) {
+                    playAgain = false;
+                }
             }
         }
 
-        // Ilmoitetaan pelaajalle, että peli on päättynyt.
+        // Pelin lopputulos
         System.out.println("\nThanks for playing Blackjack!");
+        System.out.println("Final balance: " + player.getBank() + " euros");
 
-        // Suljetaan Scanner, koska sitä ei enää tarvita.
+        // Suljetaan Scanner
         scanner.close();
     }
-
-} // CardGame-luokka päättyy.
+}
